@@ -1,7 +1,35 @@
 import jax.numpy as jnp
 import equinox as eqx
 
-class layer_norm_mf(eqx.Module):
+class layer_norm_x(eqx.Module):
+    mu: jnp.array
+    sigma: jnp.array
+
+    def __init__(self, N_features, N_modes):
+        self.mu = jnp.zeros((1, N_features, 1))
+        self.sigma = jnp.ones((1, N_features, 1))
+
+    def __call__(self, tokens, reg=1e-6):
+        mean = jnp.mean(tokens, axis=(1,), keepdims=True)
+        std = jnp.sqrt(jnp.var(tokens, axis=(1,), keepdims=True))
+        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
+        return tokens
+
+class layer_norm_c(eqx.Module):
+    mu: jnp.array
+    sigma: jnp.array
+
+    def __init__(self, N_features, N_modes):
+        self.mu = jnp.zeros((1, N_features, N_modes))
+        self.sigma = jnp.ones((1, N_features, N_modes))
+
+    def __call__(self, tokens, reg=1e-6):
+        mean = jnp.mean(tokens, axis=(1,), keepdims=True)
+        std = jnp.sqrt(jnp.var(tokens, axis=(1,), keepdims=True))
+        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
+        return tokens
+
+class layer_norm_cf(eqx.Module):
     mu: jnp.array
     sigma: jnp.array
 
@@ -12,19 +40,5 @@ class layer_norm_mf(eqx.Module):
     def __call__(self, tokens, reg=1e-6):
         mean = jnp.mean(tokens, axis=(1, 2), keepdims=True)
         std = jnp.sqrt(jnp.var(tokens, axis=(1, 2), keepdims=True))
-        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
-        return tokens
-
-class layer_norm_f(eqx.Module):
-    mu: jnp.array
-    sigma: jnp.array
-
-    def __init__(self, N_features):
-        self.mu = jnp.zeros((1, N_features, 1))
-        self.sigma = jnp.ones((1, N_features, 1))
-
-    def __call__(self, tokens, reg=1e-6):
-        mean = jnp.mean(tokens, axis=(1,), keepdims=True)
-        std = jnp.sqrt(jnp.var(tokens, axis=(1,), keepdims=True))
         tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
         return tokens
