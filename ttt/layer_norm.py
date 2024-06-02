@@ -12,7 +12,7 @@ class layer_norm_x(eqx.Module):
     def __call__(self, tokens, reg=1e-6):
         mean = jnp.mean(tokens, axis=(1,), keepdims=True)
         std = jnp.sqrt(jnp.var(tokens, axis=(1,), keepdims=True))
-        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
+        tokens = ((tokens - mean)/(std + reg))*self.sigma + self.mu
         return tokens
 
 class layer_norm_c(eqx.Module):
@@ -26,7 +26,8 @@ class layer_norm_c(eqx.Module):
     def __call__(self, tokens, reg=1e-6):
         mean = jnp.mean(tokens, axis=(1,), keepdims=True)
         std = jnp.sqrt(jnp.var(tokens, axis=(1,), keepdims=True))
-        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
+        tokens = (tokens - mean)/(std + reg)
+        tokens = tokens.at[:, :, :self.mu.shape[2]].set(tokens[:, :, :self.mu.shape[2]]*self.sigma + self.mu)
         return tokens
 
 class layer_norm_cf(eqx.Module):
@@ -40,5 +41,6 @@ class layer_norm_cf(eqx.Module):
     def __call__(self, tokens, reg=1e-6):
         mean = jnp.mean(tokens, axis=(1, 2), keepdims=True)
         std = jnp.sqrt(jnp.var(tokens, axis=(1, 2), keepdims=True))
-        tokens = ((tokens - mu)/(std + reg))*self.sigma + self.mu
+        tokens = (tokens - mean)/(std + reg)
+        tokens = tokens.at[:, :, :self.mu.shape[2]].set(tokens[:, :, :self.mu.shape[2]]*self.sigma + self.mu)
         return tokens
