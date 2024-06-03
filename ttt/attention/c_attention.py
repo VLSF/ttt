@@ -4,7 +4,7 @@ import equinox as eqx
 from jax import random
 from jax.lax import dot_general
 from jax.nn import softmax
-from ttt import layer_norm
+from ttt import layer_norm as ln
 from ttt.architectures import MLP
 
 class c_attention(eqx.Module):
@@ -15,11 +15,11 @@ class c_attention(eqx.Module):
     def __init__(self, N_features, N_modes, N_MLP, key, layer_norm="c", dtype=jnp.complex64):
         keys = random.split(key)
         if layer_norm == "c":
-            self.layer_norm = [layer_norm.layer_norm_c(N_features, N_modes), layer_norm.layer_norm_c(N_features, N_modes)]
+            self.layer_norm = [ln.layer_norm_c(N_features, N_modes), ln.layer_norm_c(N_features, N_modes)]
         elif layer_norm == "cf":
-            self.layer_norm = [layer_norm.layer_norm_cf(N_features, N_modes), layer_norm.layer_norm_cf(N_features, N_modes)]
+            self.layer_norm = [ln.layer_norm_cf(N_features, N_modes), ln.layer_norm_cf(N_features, N_modes)]
         elif layer_norm == "c2":
-            self.layer_norm = [layer_norm.layer_norm_c2(N_features, N_modes), layer_norm.layer_norm_c2(N_features, N_modes)]
+            self.layer_norm = [ln.layer_norm_c2(N_features, N_modes), ln.layer_norm_c2(N_features, N_modes)]
         else:
             self.layer_norm = [eqx.nn.Identity(), eqx.nn.Identity()]
         self.QKV = random.normal(keys[0], (3, N_features, N_features, N_modes), dtype=dtype) * jnp.sqrt(1/N_features)
