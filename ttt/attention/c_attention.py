@@ -31,7 +31,7 @@ class c_attention(eqx.Module):
         qk = softmax(dot_general(jnp.conj(qkv[:, 0]), qkv[:, 1], (((1,), (1,)), ((0,), (0,)))), axis=1)
         v = jnp.transpose(dot_general(qkv[:, 2], qk, (((2,), (1,)), ((0,), (0,)))), (2, 1, 0))
         tokens = tokens.at[:, :, :v.shape[-1]].set(tokens[:, :, :v.shape[-1]] + v)
-        tokens_ = jnp.fft.irfft(self.layer_norm[0](tokens), axis=2, n=tokens.shape[2]*2 - 2)
+        tokens_ = jnp.fft.irfft(self.layer_norm[1](tokens), axis=2, n=tokens.shape[2]*2 - 2)
         tokens_ = self.MLP(tokens_)
         tokens = tokens + jnp.fft.rfft(tokens_, axis=2)
         return tokens
