@@ -1,0 +1,86 @@
+import jax.numpy as jnp
+import equinox as eqx
+
+from jax import random
+from jax.tree_util import tree_map
+
+from ttt.architectures import TTT, TT_FFNO, FFNO
+
+def test_TTT():
+    rank = 20
+    N_modes = 31
+    N_layers = 3
+    N_x = 100
+    N_features_0 = 2
+    D = 5
+    
+    key = random.PRNGKey(11)
+    cores = [random.normal(key, (N_features_0, N_x, rank))]
+    cores += [random.normal(key, (N_features_0, rank, N_x, rank))]*(D-2)
+    cores += [random.normal(key, (N_features_0, rank, N_x))]
+    coords = random.normal(key, (D, 1, N_x//2+1), dtype=jnp.complex64)
+
+    coords = [random.normal(key, (1, N_x, rank))]
+    coords += [random.normal(key, (1, rank, N_x, rank))]*(D-2)
+    coords += [random.normal(key, (1, rank, N_x))]
+
+    N_features = [cores[0].shape[0] + coords[0].shape[0], 32, 4]
+    shapes = [(4, 100, 20), (4, 20, 100, 20), (4, 20, 100, 20), (4, 20, 100, 20), (4, 20, 100)]
+    
+    for tokenizer in ["tt", "Kronecker"]:
+        for attention in ["c", "x"]:
+            if attention == "x":
+                for layer_norm_1 in ["c", "cf", "c2", "i"]:
+                    model = TTT.TTT(N_modes, N_features, D, N_layers, rank, key, tokenizer=tokenizer, attention=attention, layer_norm_1=layer_norm_1)
+                    print(tree_map(jnp.shape, model(cores, coords)))
+            if attention == "x":
+                for layer_norm_1 in ["c", "cf", "c2", "i"]:
+                    for layer_norm_2 in ["x", "i"]:
+                        model = TTT.TTT(N_modes, N_features, D, N_layers, rank, key, tokenizer=tokenizer, attention=attention, layer_norm_1=layer_norm_1, layer_norm_2=layer_norm_2)
+                        shapes_ = tree_map(jnp.shape, model(cores, coords))
+                        compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+                        assert sum(compare_shapes) == len(compare_shapes)
+
+def test_TT_FFNO():
+    rank = 20
+    N_modes = 31
+    N_layers = 3
+    N_x = 100
+    N_features_0 = 2
+    D = 5
+    
+    key = random.PRNGKey(11)
+    cores = [random.normal(key, (N_features_0, N_x, rank))]
+    cores += [random.normal(key, (N_features_0, rank, N_x, rank))]*(D-2)
+    cores += [random.normal(key, (N_features_0, rank, N_x))]
+
+    coords = [random.normal(key, (1, N_x, rank))]
+    coords += [random.normal(key, (1, rank, N_x, rank))]*(D-2)
+    coords += [random.normal(key, (1, rank, N_x))]
+
+    N_features = [cores[0].shape[0] + coords[0].shape[0], 32, 4]
+    shapes = [(4, 100, 20), (4, 20, 100, 20), (4, 20, 100, 20), (4, 20, 100, 20), (4, 20, 100)]
+    
+    for tokenizer in ["tt", "Kronecker"]:
+        model = TT_FFNO.TT_FFNO(N_modes, N_features, D, N_layers, rank, key, tokenizer=tokenizer)
+        shapes_ = tree_map(jnp.shape, model(cores, coords))
+        compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+        assert sum(compare_shapes) == len(compare_shapes)
+
+def test_FFNO():
+    N_layers = 4
+    N_features_0 = 3
+    N_modes = 12
+    D = 3
+    N_x = 100
+    
+    key = random.PRNGKey(11)
+    features = random.normal(key, [N_features_0,] + [N_x,]*D)
+    coordinates = random.normal(key, [1,] + [N_x,]*D)
+    
+    N_features = [features.shape[0]+coordinates.shape[0], 32, 2]
+    
+    shape = tuple([N_features[-1],] + [N_x,]*D)
+    model = FFNO.FFNO(N_layers, N_features, N_modes, D, key)
+    output = model(features, coordinates)
+    assert output.shape == shape
