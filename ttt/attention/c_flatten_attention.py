@@ -29,7 +29,7 @@ class c_flatten_attention(eqx.Module):
         tokens_ = self.layer_norm[0](tokens[:, :, : (self.QKV.shape[-1]//tokens.shape[1])])
         tokens_ = tokens_.reshape(tokens_.shape[0], -1)
         qkv = dot_general(self.QKV, tokens_, (((2,), (1,)), ((), ())))
-        qk = softmax(dot_general(qkv[0], qkv[1], (((0,), (0,)), ((), ()))), axis=1)
+        qk = softmax(dot_general(jnp.conj(qkv[0]), qkv[1], (((0,), (0,)), ((), ()))), axis=1)
         v = jnp.transpose(dot_general(qkv[2], qk, (((1,), (1,)), ((), ())))).reshape(tokens.shape[0], tokens.shape[1], -1)
         tokens = tokens.at[:, :, :v.shape[-1]].set(tokens[:, :, :v.shape[-1]] + v)
         tokens_ = jnp.fft.irfft(self.layer_norm[1](tokens), axis=2, n=tokens.shape[2]*2 - 2)
