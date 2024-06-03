@@ -2,7 +2,7 @@ import jax.numpy as jnp
 
 from jax.tree_util import tree_map
 from jax import  vmap, config
-from ttt import (
+from ttt.tt import (
     TT_from_dense,
     TT_evaluate,
     TT_evaluate_at,

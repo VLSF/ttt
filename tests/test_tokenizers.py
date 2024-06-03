@@ -2,7 +2,7 @@ import jax.numpy as jnp
 
 from jax.tree_util import tree_map
 from jax import  vmap, random
-from ttt import tt_tokenizer, Kronecker_tokenizer
+from ttt.tokenizers import tt_tokenizer, Kronecker_tokenizer
 
 def test_Kronecker_tokenizer():
     N_f = 15

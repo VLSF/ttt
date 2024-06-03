@@ -3,25 +3,10 @@ import equinox as eqx
 
 from jax.lax import dot_general
 from jax import random, vmap
-from ttt import tt_tokenizer, Kronecker_tokenizer, TT_add_compress
+from ttt.tt import TT_add_compress
+from ttt.tokenizers import tt_tokenizer, Kronecker_tokenizer
+from ttt.architectures import MLP
 from jax.nn import gelu
-
-def normalize_conv(A):
-    A = eqx.tree_at(lambda x: x.weight, A, A.weight*jnp.sqrt(2/A.weight.shape[1]))
-    A = eqx.tree_at(lambda x: x.bias, A, jnp.zeros_like(A.bias))
-    return A
-
-class MLP(eqx.Module):
-    convs: list
-
-    def __init__(self, N_features, N_layers, key):
-        keys = random.split(key, N_layers)
-        self.convs = [normalize_conv(eqx.nn.Conv(1, N_features, N_features, 1, key=key)) for key in keys]
-    
-    def __call__(self, u):
-        for conv in self.convs:
-            u = gelu(vmap(conv)(u))
-        return u
 
 class TT_FFNO(eqx.Module):
     tokenizer: eqx.Module
@@ -36,8 +21,8 @@ class TT_FFNO(eqx.Module):
         else:
             self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features, D, keys[0])
         self.A = random.normal(keys[1], [N_features, N_features, N_modes, D], dtype=dtype)*jnp.sqrt(2/N_features)
-        self.MLP = MLP(N_features, N_MLP, keys[2])
-        self.decoder = normalize_conv(eqx.nn.Conv(1, N_features, N_features*rank**2, 1, key=key))
+        self.MLP = MLP.MLP(N_features, N_MLP, keys[2])
+        self.decoder = MLP.normalize_conv(eqx.nn.Conv(1, N_features, N_features*rank**2, 1, key=key))
 
     def __call__(self, u):
         v = self.tokenizer(u, self.A.shape[2])
