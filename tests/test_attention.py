@@ -2,8 +2,7 @@ import jax.numpy as jnp
 
 from jax.tree_util import tree_map
 from jax import  vmap, random
-from ttt.attention import tt_ffno
-from ttt.attention import c_attention, c_flatten_attention, x_attention
+from ttt.attention import c_attention, c_flatten_attention, x_attention, tt_ffno
 from ttt.tokenizers import tt_tokenizer
 
 def test_tt_ffno():
