@@ -4,7 +4,7 @@ import equinox as eqx
 from jax.tree_util import tree_map
 from jax.lax import dot_general
 from jax import random, vmap
-from ttt import TT_contraction
+from ttt.tt import TT_contraction
 
 def get_left_token(cores, core, params):
     res = dot_general(core, cores[0], (((1,), (0,)), ((), ())))
