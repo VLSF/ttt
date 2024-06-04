@@ -14,11 +14,11 @@ class TT_FFNO(eqx.Module):
     decoder: eqx.Module
     A: jnp.array
 
-    def __init__(self, rank, N_modes, N_features, D, key, N_MLP=2, tokenizer="TT", dtype=jnp.complex64):
+    def __init__(self, rank, N_modes, N_features, D, key, N_MLP=2, tokenizer="tt", dtype=jnp.complex64):
         keys = random.split(key, 3)
-        if tokenizer == "TT":
+        if tokenizer == "tt":
             self.tokenizer = tt_tokenizer.TT_tokenizer(rank, N_modes, N_features, D, keys[0])
-        else:
+        elif tokenizer == "Kronecker":
             self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features, D, keys[0])
         self.A = random.normal(keys[1], [N_features, N_features, N_modes, D], dtype=dtype)*jnp.sqrt(2/N_features)
         self.MLP = MLP.MLP(N_features, N_MLP, keys[2])
