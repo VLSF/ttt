@@ -58,7 +58,7 @@ def test_TT_FFNO():
     N_0 = 3
     N_f = 2
     D = 3
-    tokenizer = "TT"
+    tokenizer = "tt"
     
     key = random.PRNGKey(11)
     features = [random.normal(key, (N_samples, N_0, N_x, rank)) / N_x]
@@ -109,7 +109,7 @@ def test_TTT_FFNO():
     N_0 = 3
     N_f = 2
     D = 5
-    tokenizer = "TT"
+    tokenizer = "tt"
     attention = "c"
     layer_norm_1 = "c"
     layer_norm_2 = "c"
