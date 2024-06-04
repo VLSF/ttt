@@ -35,7 +35,7 @@ class TTT(eqx.Module):
         self.encoder = TT_encoder(N_features[0], N_features[1], keys[0])
         if tokenizer == "tt":
             self.tokenizer = tt_tokenizer.TT_tokenizer(rank, N_modes, N_features[1], D, keys[1])
-        else:
+        elif tokenizer == "Kronecker":
             self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features[1], D, keys[1])
         if attention == "c":
             self.attention = [c_attention.c_attention(N_features[1], N_modes, N_MLP, key, layer_norm=layer_norm_1) for key in keys[2:N_layers+2]]

@@ -14,7 +14,6 @@ class TT_FFNO(eqx.Module):
     def __init__(self, N_modes, N_features, D, N_layers, rank, key, N_MLP=2, tokenizer="tt"):
         keys = random.split(key, 1 + N_layers + 1)
         self.encoder = TTT.TT_encoder(N_features[0], N_features[1], keys[0])
-        tokenizer = "TT" if tokenizer == "tt" else "Kronecker"
         self.attention = [tt_ffno.TT_FFNO(rank, N_modes, N_features[1], D, key, tokenizer=tokenizer) for key in keys[1:N_layers+1]]
         self.decoder = TTT.TT_encoder(N_features[1], N_features[2], keys[-1])
     
