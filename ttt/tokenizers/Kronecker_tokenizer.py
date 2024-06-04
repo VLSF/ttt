@@ -33,7 +33,7 @@ def Kronecker_right_token(cores, core, weights):
 
 def init_params(key, n, f, d, dtype):
     keys = random.split(key, d)
-    params = [random.normal(key, (f, n)) * jnp.sqrt(2/n) for key in keys]
+    params = [random.normal(key, (f, n), dtype=dtype) * jnp.sqrt(2/n) for key in keys]
     return params
 
 def init_contraction(key, n, f, d, dtype=jnp.float32):
