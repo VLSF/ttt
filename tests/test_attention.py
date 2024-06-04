@@ -17,8 +17,8 @@ def test_tt_ffno():
     cores += [random.normal(key, (N_features, rank, N_x, rank))]*(D-2)
     cores += [random.normal(key, (N_features, rank, N_x))]
     shapes = tree_map(jnp.shape, cores)
-    for tokenizer in ["TT", "Kronecker"]:
-        model = tt_ffno.TT_FFNO(rank, N_modes, N_features, D, key, tokenizer="TT")
+    for tokenizer in ["tt", "Kronecker"]:
+        model = tt_ffno.TT_FFNO(rank, N_modes, N_features, D, key, tokenizer=tokenizer)
         cores_ = model(cores)
         shapes_ =  tree_map(jnp.shape, cores_)
         compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
