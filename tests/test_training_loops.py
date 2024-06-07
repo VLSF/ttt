@@ -102,13 +102,13 @@ def test_TT_FFNO():
 
 def test_TTT_FFNO():
     N_samples = 100
-    rank = 20
-    N_modes = 31
-    N_layers = 5
+    rank = 10
+    N_modes = 16
+    N_layers = 3
     N_x = 100
     N_0 = 3
     N_f = 2
-    D = 5
+    D = 3
     tokenizer = "tt"
     attention = "c"
     layer_norm_1 = "c"
