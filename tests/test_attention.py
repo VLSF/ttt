@@ -3,6 +3,7 @@ import jax.numpy as jnp
 from jax.tree_util import tree_map
 from jax import  vmap, random
 from ttt.attention import c_attention, c_flatten_attention, x_attention
+from ttt.tokenizers import tt_tokenizer
 
 def test_c_attention():
     rank = 20
