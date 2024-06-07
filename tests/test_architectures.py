@@ -4,7 +4,33 @@ import equinox as eqx
 from jax import random
 from jax.tree_util import tree_map
 
-from ttt.architectures import TTT, FFNO
+from ttt.architectures import TTT, FFNO, TT_FNO
+
+def test_TT_FNO():
+    rank = [20, 30]
+    N_modes = [45, 16]
+    N_layers = 3
+    N_x = 100
+    N_features_0 = 2
+    D = 5
+    
+    key = random.PRNGKey(11)
+    cores = [random.normal(key, (N_features_0, N_x, rank[0]))]
+    cores += [random.normal(key, (N_features_0, rank[0], N_x, rank[0]))]*(D-2)
+    cores += [random.normal(key, (N_features_0, rank[0], N_x))]
+    coords = random.normal(key, (D, 1, N_x//2+1), dtype=jnp.complex64)
+    
+    coords = [random.normal(key, (1, N_x, rank[0]))]
+    coords += [random.normal(key, (1, rank[0], N_x, rank[0]))]*(D-2)
+    coords += [random.normal(key, (1, rank[0], N_x))]
+    
+    N_features = [cores[0].shape[0] + coords[0].shape[0], 12, 32, 4]
+    
+    model = TT_FNO.TT_FNO(N_modes, N_features, D, N_layers, rank, key)
+    shapes = [(N_features[-1], N_x, rank[-1]),] + [(N_features[-1], rank[-1], N_x, rank[-1]) for _ in range((D-2))] + [(N_features[-1], rank[-1], N_x),]
+    shapes_ = tree_map(jnp.shape, model(cores, coords))
+    compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+    assert sum(compare_shapes) == len(compare_shapes)
 
 def test_TTT():
     rank = 20
