@@ -6,7 +6,7 @@ from jax import random,vmap
 from jax.tree_util import tree_map
 from jax.lax import scan
 from ttt.architectures import TTT, FFNO
-from ttt.training_loops import FFNO_loop, TTT_loop
+from ttt.training_loops import dense_dense_loop, TT_TT_loop
 
 def test_FFNO():
     N_x = 100
@@ -34,7 +34,7 @@ def test_FFNO():
     N_train = 80
     key = random.PRNGKey(11)
     ind = random.choice(key, N_train, (N_run, N_batch))
-    make_step_scan = lambda a, b: FFNO_loop.make_step(a, b, optim)
+    make_step_scan = lambda a, b: dense_dense_loop.make_step(a, b, optim)
     carry = [model, features, coordinates, targets, opt_state]
     
     # training
@@ -43,7 +43,7 @@ def test_FFNO():
     
     # evaluation
     ind = jnp.arange(features.shape[0]).reshape(-1, N_batch)
-    compute_error = lambda a, x: (None, FFNO_loop.compute_relative_error(model, features, targets, coordinates, x))
+    compute_error = lambda a, x: (None, dense_dense_loop.compute_relative_error(model, features, targets, coordinates, x))
     _, errors = scan(compute_error, None, ind)
     errors = errors.reshape(-1, errors.shape[-1])
 
@@ -88,7 +88,7 @@ def test_TTT_FFNO():
     N_train = 80
     key = random.PRNGKey(11)
     ind = random.choice(key, N_train, (N_run, N_batch))
-    make_step_scan = lambda a, b: TTT_loop.make_step(a, b, optim)
+    make_step_scan = lambda a, b: TT_TT_loop.make_step(a, b, optim)
     carry = [model, features, coordinates, targets, opt_state]
     
     # training
@@ -97,7 +97,7 @@ def test_TTT_FFNO():
     
     # evaluation
     ind = jnp.arange(features[0].shape[0]).reshape(-1, N_batch)
-    compute_error = lambda a, x: (None, TTT_loop.compute_relative_error(model, features, targets, coordinates, x))
+    compute_error = lambda a, x: (None, TT_TT_loop.compute_relative_error(model, features, targets, coordinates, x))
     _, errors = scan(compute_error, None, ind)
     errors = errors.reshape(-1, errors.shape[-1])
     train_error = errors[:N_train]
