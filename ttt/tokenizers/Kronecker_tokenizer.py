@@ -50,10 +50,10 @@ class Kronecker_tokenizer(eqx.Module):
     def __call__(self, cores, N_modes):
         n = self.params[0][0].shape[1]
         fft_cores = self.get_fft_cores(cores)
-        l = [vmap(Kronecker_left_token, in_axes=(0, 0, 0))(self.truncate_cores_right(fft_cores[1:], n), fft_cores[0][:, :N_modes, :], self.params[0])]
-        mid = [vmap(Kronecker_mid_token, in_axes=(0, 0, 0, None))(self.truncate_cores_left(fft_cores[:i], n) + self.truncate_cores_right(fft_cores[i+1:], n), fft_cores[i][:, :, :N_modes], self.params[i], i) for i in range(1, len(self.params[0]))]
-        r = [vmap(Kronecker_right_token, in_axes=(0, 0, 0))(self.truncate_cores_left(fft_cores[:-1], n), fft_cores[-1][:, :, :N_modes], self.params[-1])]
-        tokens = jnp.stack(l + mid + r, 0)
+        l = [vmap(lambda a, b, c: vmap(Kronecker_left_token, in_axes=(0, 0, None))(a, b, c), in_axes=(None, None, 0))(self.truncate_cores_right(fft_cores[1:], n), fft_cores[0][:, :N_modes, :], self.params[0])]
+        mid = [vmap(lambda a, b, c, d: vmap(Kronecker_mid_token, in_axes=(0, 0, None, None))(a, b, c, d), in_axes=(None, None, 0, None))(self.truncate_cores_left(fft_cores[:i], n) + self.truncate_cores_right(fft_cores[i+1:], n), fft_cores[i][:, :, :N_modes], self.params[i], i) for i in range(1, len(self.params[0]))]
+        r = [vmap(lambda a, b, c: vmap(Kronecker_right_token, in_axes=(0, 0, None))(a, b, c), in_axes=(None, None, 0))(self.truncate_cores_left(fft_cores[:-1], n), fft_cores[-1][:, :, :N_modes], self.params[-1])]
+        tokens = jnp.stack(l + mid + r, 2)
         return tokens
 
     def truncate_cores_right(self, cores, N_modes):
