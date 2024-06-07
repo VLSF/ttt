@@ -20,3 +20,8 @@ class MLP(eqx.Module):
         for conv in self.convs:
             u = gelu(vmap(conv)(u))
         return u
+
+    def call_1d(self, u):
+        for conv in self.convs:
+            u = gelu(conv(u))
+        return u
