@@ -25,7 +25,7 @@ class TT_FNO(eqx.Module):
             self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(N_modes[0], N_features[1], D, keys[1])
         self.kernel = random.normal(keys[2], [N_layers, N_features[2], N_features[2], N_modes[1]], dtype=jnp.complex64)*jnp.sqrt(2/N_features[2])
         self.MLPs = [MLP.MLP(N_features[2], 2, key) for key in keys[3:N_layers+3]]
-        self.decoder = random.normal(keys[-1], (N_features[2], D, N_features[-1], rank[1], rank[1])) * jnp.sqrt(1/N_features[2])
+        self.decoder = random.normal(keys[-1], (N_features[2], D, N_features[-1], rank[1], rank[1])) * jnp.sqrt(1/N_features[2]) * (1/rank[1])**(D)
     
     def __call__(self, u, x):
         u = tree_map(lambda a, b: jnp.concatenate([a, b], 0), u, x)
@@ -35,7 +35,7 @@ class TT_FNO(eqx.Module):
             u = gelu(self.spectral_conv(tokens, self.kernel[i], x[0].shape[1]))
             u = self.MLPs[i].call_1d(u)
             tokens += jnp.fft.rfft(u, axis=1)
-        tokens = jnp.fft.irfft(u, axis=1, n=x[0].shape[1])
+        tokens = jnp.fft.irfft(tokens, axis=1, n=x[0].shape[1])
         v = jnp.moveaxis(dot_general(self.decoder, tokens, (((0,), (0,)), ((), ()))), 4, 3)
         v = [v[0][:, 0]] + [*v[1:-1]] + [v[-1][..., 0]]
         return v

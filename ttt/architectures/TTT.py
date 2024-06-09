@@ -18,7 +18,7 @@ class TTT(eqx.Module):
 
     def __init__(self, N_modes, N_features, D, N_layers, rank, key, N_MLP=2, dtype=jnp.complex64, tokenizer="tt", attention="c", layer_norm_1="c", layer_norm_2="x"):
         keys = random.split(key, 2 + N_layers + 1)
-        self.encoder = random.normal(key, (N_features[2], N_features[1], N_features[0]), dtype=dtype) * jnp.sqrt(1/(N_features[1]*N_features[0]))
+        self.encoder = random.normal(key, (N_features[2], N_features[1], N_features[0]), dtype=dtype) * 1/(N_features[1]*N_features[0])
         if tokenizer == "tt":
             self.tokenizer = tt_tokenizer.TT_tokenizer(rank, N_modes, N_features[1], D, keys[1])
         elif tokenizer == "Kronecker":
