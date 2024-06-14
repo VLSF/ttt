@@ -59,11 +59,6 @@ def get_argparser():
             "type": int,
             "help": "number of features TT encoder extracts from each input function"
         },
-        "-N_basis": {
-            "default": 10,
-            "type": int,
-            "help": "number of functions used to define basis"
-        },
         "-N_layers": {
             "default": 4,
             "type": int,
