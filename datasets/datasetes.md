@@ -17,8 +17,6 @@ https://arxiv.org/abs/2210.07182
 |Darcy flow|$2$|
 |shallow-water|$2+1$|
 
-Data is available in https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986, we need to understand how this data is stored and download (a part of) it.
-
 ## Reported results
 
 The main variable of interest is normalised root-mean-squared-error
@@ -45,6 +43,25 @@ Below are selected reported results for FNO
 |compressible Navier-Stokes, $2+1$, $\nu=\eta=0.01$, Rand, periodic|$1.7\times10^{-1}$|
 |compressible Navier-Stokes, $3+1$, $M=1.0$, inviscid, Rand, periodic|$3.7\times10^{-1}$|
 
+## Downloading and processing datasets
+
+Data is available in https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986. All data is in the format HDF5 https://docs.h5py.org/en/stable/quick.html. Working with this data is straightforward. Below is an example how this can be done for [Burgers dataset](https://darus.uni-stuttgart.de/file.xhtml?fileId=281365&version=8.0)
+
+```python
+import numpy as np
+import h5py
+
+data = h5py.File('1D_Burgers_Sols_Nu1.0.hdf5', 'r')
+f = np.array(data['tensor'])
+t = np.array(data['t-coordinate'])
+x = np.array(data['x-coordinate'])
+
+targets = np.expand_dims(np.transpose(f[:, :, ::8], (0, 2, 1)), 1)
+features = np.zeros_like(targets) + targets[:, :, :, :1]
+coordinates = np.stack(np.meshgrid(x[::8], t[:-1], indexing="ij"))
+
+np.savez("Burgers_nu_1.0.npz", targets=targets, features=features, coordinates=coordinates)
+```
 
 # Factorized Fourier Neural Operators
 
