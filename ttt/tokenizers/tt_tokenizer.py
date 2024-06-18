@@ -75,7 +75,10 @@ class TT_tokenizer(eqx.Module):
         l = [vmap(lambda a, b, c: vmap(get_left_token, in_axes=(0, 0, None))(a, b, c), in_axes=(None, None, 0))(self.truncate_cores_right(fft_cores[1:], n), fft_cores[0][:, :N_modes, :], self.params[0])]
         mid = [vmap(lambda a, b, c, d: vmap(get_mid_token, in_axes=(0, 0, None, None))(a, b, c, d), in_axes=(None, None, 0, None))(self.truncate_cores_left(fft_cores[:i], n) + self.truncate_cores_right(fft_cores[i+1:], n), fft_cores[i][:, :, :N_modes], self.params[i], i) for i in range(1, len(self.params[0]))]
         r = [vmap(lambda a, b, c: vmap(get_right_token, in_axes=(0, 0, None))(a, b, c), in_axes=(None, None, 0))(self.truncate_cores_left(fft_cores[:-1], n), fft_cores[-1][:, :, :N_modes], self.params[-1])]
-        tokens = jnp.stack(l + mid + r, 2)
+        tokens = l + mid + r
+        N_max = max(tree_map(lambda x: x.shape[2], tokens))
+        tokens = tree_map(lambda x: jnp.pad(x, ((0, 0), (0, 0), (0, N_max - x.shape[2]))), tokens)
+        tokens = jnp.stack(tokens, 2)
         return tokens
 
     def truncate_cores_right(self, cores, N_modes):
