@@ -58,6 +58,32 @@ def test_TT_FNO_variable_Nx():
         compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
         assert sum(compare_shapes) == len(compare_shapes)
 
+def test_TT_FNO_variable_Nx_small_modes():
+    rank = [20, 30]
+    N_modes = [45, 16]
+    N_layers = 3
+    N_x = [37, 41, 22, 30, 11]
+    N_features_0 = 2
+    D = len(N_x)
+    
+    key = random.PRNGKey(11)
+    cores = [random.normal(key, (N_features_0, N_x[0], rank[0]))]
+    cores += [random.normal(key, (N_features_0, rank[0], n_x, rank[0])) for n_x in N_x[1:-1]]
+    cores += [random.normal(key, (N_features_0, rank[0], N_x[-1]))]
+    
+    coords = [random.normal(key, (1, N_x[0], rank[0]))]
+    coords += [random.normal(key, (1, rank[0], n_x, rank[0])) for n_x in N_x[1:-1]]
+    coords += [random.normal(key, (1, rank[0], N_x[-1]))]
+    
+    N_features = [cores[0].shape[0] + coords[0].shape[0], 12, 32, 4]
+
+    for tokenizer in ["Kronecker", "tt"]:
+        model = TT_FNO.TT_FNO(N_modes, N_features, D, N_layers, rank, key, tokenizer=tokenizer)
+        shapes = [(N_features[-1], N_x[0], rank[-1]),] + [(N_features[-1], rank[-1], n_x, rank[-1]) for n_x in N_x[1:-1]] + [(N_features[-1], rank[-1], N_x[-1]),]
+        shapes_ = tree_map(jnp.shape, model(cores, coords))
+        compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+        assert sum(compare_shapes) == len(compare_shapes)
+
 def test_TTT():
     rank = 20
     N_modes = 31
