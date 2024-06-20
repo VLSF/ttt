@@ -36,7 +36,6 @@ class TT_FNO(eqx.Module):
             u = gelu(self.spectral_conv(tokens, self.kernel[i], max(x_shapes)))
             u = self.MLPs[i].call_1d(u)
             tokens += jnp.fft.rfft(u, axis=1)
-        # tokens = jnp.fft.irfft(tokens, axis=1, n=x[0].shape[1])
         v = jnp.moveaxis(dot_general(self.decoder, tokens, (((0,), (0,)), ((), ()))), 4, 3)
         v = [jnp.fft.irfft(v[0][:, 0], axis=1, n=x_shapes[0])] + tree_map(lambda x, s: jnp.fft.irfft(x, axis=2, n=s), [*v[1:-1]], x_shapes[1:-1]) + [jnp.fft.irfft(v[-1][..., 0], axis=2, n=x_shapes[-1])]
         return v
