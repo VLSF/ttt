@@ -14,7 +14,7 @@ def Kronecker_left_token(cores, core, weights):
     return res
 
 def Kronecker_mid_token(cores, core, weights, skip_index):
-    res = dot_general(cores[0], weights[0], (((0,), (0,)), ((), ())))
+    res = dot_general(cores[0], weights[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for i in range(1, skip_index):
         ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
         core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
@@ -27,7 +27,7 @@ def Kronecker_mid_token(cores, core, weights, skip_index):
     return res
 
 def Kronecker_right_token(cores, core, weights):
-    res = dot_general(cores[0], weights[0], (((0,), (0,)), ((), ())))
+    res = dot_general(cores[0], weights[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for i in range(1, len(cores)):
         ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
         core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
