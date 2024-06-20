@@ -37,8 +37,10 @@ class FFNO(eqx.Module):
         u = 0
         N = v.shape
         for i in range(A.shape[-1]):
-            u_ = dynamic_slice_in_dim(jnp.fft.rfft(v, axis=i+1), 0, A.shape[-2], axis=i+1)
-            u_ = dot_general(A[:, :, :, i], u_, (((1,), (0,)), ((2, ), (i+1, ))))
+            u_ = jnp.fft.rfft(v, axis=i+1)
+            N_modes = min(A.shape[-2], u_.shape[i+1])
+            u_ = dynamic_slice_in_dim(u_, 0, N_modes, axis=i+1)
+            u_ = dot_general(A[:, :, :N_modes, i], u_, (((1,), (0,)), ((2, ), (i+1, ))))
             u_ = jnp.moveaxis(u_, 0, i+1)
             u += jnp.fft.irfft(u_, axis=i+1, n=N[i+1])
         return u
