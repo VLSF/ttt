@@ -63,7 +63,7 @@ coordinates = np.stack(np.meshgrid(x[::8], t[:-1], indexing="ij"))
 np.savez("Burgers_nu_1.0.npz", targets=targets, features=features, coordinates=coordinates)
 ```
 
-I downloaded selected datasets and processed them. Table below contain links to the original and processed datasets.
+I downloaded selected datasets and processed them (see [this notebook](https://github.com/VLSF/ttt/blob/main/datasets/processing_data/processing%20PDE%20bench.ipynb)). Table below contain links to the original and processed datasets.
 
 |Dataset|PDEBench link|Yandex Disk link|
 |:---|:---:|:---:|
@@ -79,7 +79,7 @@ I downloaded selected datasets and processed them. Table below contain links to 
 |diffusion-reaction $1+1$, $\nu=0.5$, $\rho=1.0$|[ReacDiff_Nu0.5_Rho1.0.hdf5](https://darus.uni-stuttgart.de/file.xhtml?fileId=133177&version=8.0)|[ReacDiff_Nu0.5_Rho1.0.npz](https://disk.yandex.ru/d/BGkrhI41nC5LRQ)|
 |compressible Navier-Stokes, $1+1$, $\nu=\eta=0.01$, Rand, periodic|[1D_CFD_Rand_Eta0.01_Zeta0.01_periodic_Train.hdf5](https://darus.uni-stuttgart.de/file.xhtml?fileId=164672&version=8.0)|[1D_CFD_Rand_Eta0.01_Zeta0.01_periodic_Train.npz](https://disk.yandex.ru/d/luLjOaYOwUZpHg)|
 |compressible Navier-Stokes, $2+1$, $\nu=\eta=0.01$, Rand, periodic|[2D_CFD_Rand_M1.0_Eta0.01_Zeta0.01_periodic_128_Train.hdf5](https://darus.uni-stuttgart.de/file.xhtml?fileId=164690&version=8.0)|[2D_CFD_Rand_M1.0_Eta0.01_Zeta0.01_periodic_128_Train_train_1.npz](https://disk.yandex.ru/d/7zrawseVX2bDJA), [2D_CFD_Rand_M1.0_Eta0.01_Zeta0.01_periodic_128_Train_train_2.npz](https://disk.yandex.ru/d/_XjqwynBgi_ivQ), [2D_CFD_Rand_M1.0_Eta0.01_Zeta0.01_periodic_128_Train_test.npz](https://disk.yandex.ru/d/gqXZDyFZ4jg5mg)|
-|compressible Navier-Stokes, $3+1$, $M=1.0$, inviscid, Rand, periodic|[3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train.hdf5](https://darus.uni-stuttgart.de/file.xhtml?fileId=164694&version=8.0)|[3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_train_1.npz](https://disk.yandex.ru/d/FHGKNN0di-JL6A), [3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_train_2.npz](https://disk.yandex.ru/d/A89jJPz_Ncxf5w), [3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_test.npz](https://disk.yandex.ru/d/2mdqpsZvaIPZgg)|
+|compressible Navier-Stokes, $3+1$, $M=1.0$, inviscid, Turb, periodic|[3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train.hdf5](https://darus.uni-stuttgart.de/file.xhtml?fileId=164694&version=8.0)|[3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_train_1.npz](https://disk.yandex.ru/d/FHGKNN0di-JL6A), [3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_train_2.npz](https://disk.yandex.ru/d/A89jJPz_Ncxf5w), [3D_CFD_Turb_M1.0_Eta1e-08_Zeta1e-08_periodic_Train_test.npz](https://disk.yandex.ru/d/2mdqpsZvaIPZgg)|
 
 # Factorized Fourier Neural Operators
 
