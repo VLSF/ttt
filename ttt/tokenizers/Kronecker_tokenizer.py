@@ -8,25 +8,29 @@ from jax import random, vmap
 def Kronecker_left_token(cores, core, weights):
     res = core
     for i in range(len(cores)):
-        core_ = dot_general(cores[i], weights[i], (((cores[i].ndim-2 if i != len(cores)-1 else 1,), (0,)), ((), ())))
+        ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
+        core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
         res = dot_general(res, core_, (((res.ndim-1), (0,)), ((), ())))
     return res
 
 def Kronecker_mid_token(cores, core, weights, skip_index):
     res = dot_general(cores[0], weights[0], (((0,), (0,)), ((), ())))
     for i in range(1, skip_index):
-        core_ = dot_general(cores[i], weights[i], (((cores[i].ndim-2 if i != len(cores)-1 else 1,), (0,)), ((), ())))
+        ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
+        core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
         res = dot_general(res, core_, (((res.ndim-1), (0,)), ((), ())))
     res = dot_general(res, core, (((res.ndim-1), (0,)), ((), ())))
     for i in range(skip_index, len(cores)):
-        core_ = dot_general(cores[i], weights[i], (((cores[i].ndim-2 if i != len(cores)-1 else 1,), (0,)), ((), ())))
+        ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
+        core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
         res = dot_general(res, core_, (((res.ndim-1), (0,)), ((), ())))
     return res
 
 def Kronecker_right_token(cores, core, weights):
     res = dot_general(cores[0], weights[0], (((0,), (0,)), ((), ())))
     for i in range(1, len(cores)):
-        core_ = dot_general(cores[i], weights[i], (((cores[i].ndim-2 if i != len(cores)-1 else 1,), (0,)), ((), ())))
+        ind_1 = cores[i].ndim-2 if i != len(cores)-1 else 1
+        core_ = dot_general(cores[i], weights[i][:cores[i].shape[ind_1]], (((ind_1,), (0,)), ((), ())))
         res = dot_general(res, core_, (((res.ndim-1), (0,)), ((), ())))
     res = dot_general(res, core, (((res.ndim-1), (0,)), ((), ())))
     return res

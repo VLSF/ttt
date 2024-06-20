@@ -8,29 +8,29 @@ from ttt.tt import TT_contraction
 
 def get_left_token(cores, core, params):
     res = dot_general(core, cores[0], (((1,), (0,)), ((), ())))
-    res = dot_general(res, params[0], (((1,), (0,)), ((), ())))
+    res = dot_general(res, params[0][:res.shape[1]], (((1,), (0,)), ((), ())))
     for j in range(1, len(cores)):
         res = dot_general(res, cores[j], (((1,), (0,)), ((), ())))
-        res = dot_general(res, params[j], (((1, 2), (0, 1)), ((), ())))
+        res = dot_general(res, params[j][:, :res.shape[2]], (((1, 2), (0, 1)), ((), ())))
     return res
 
 def get_mid_token(cores, core, params, i):
-    res = dot_general(cores[0], params[0], (((0,), (0,)), ((), ())))
+    res = dot_general(cores[0], params[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for j in range(1, i):
         res = dot_general(res, cores[j], (((0,), (0,)), ((), ())))
-        res = dot_general(res, params[j], (((0, 1), (0, 1)), ((), ())))
+        res = dot_general(res, params[j][:, :res.shape[1]], (((0, 1), (0, 1)), ((), ())))
     res = dot_general(res, core, (((0,), (0,)), ((), ())))
     res = jnp.transpose(res, (1, 2, 0))
     for j in range(i, len(cores)):
         res = dot_general(res, cores[j], (((1,), (0,)), ((), ())))
-        res = dot_general(res, params[j], (((1, 2), (0, 1)), ((), ())))
+        res = dot_general(res, params[j][:, :res.shape[2]], (((1, 2), (0, 1)), ((), ())))
     return res
 
 def get_right_token(cores, core, params):
-    res = dot_general(cores[0], params[0], (((0,), (0,)), ((), ())))
+    res = dot_general(cores[0], params[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for j in range(1, len(cores)):
         res = dot_general(res, cores[j], (((0,), (0,)), ((), ())))
-        res = dot_general(res, params[j], (((0, 1), (0, 1)), ((), ())))
+        res = dot_general(res, params[j][:, :res.shape[1]], (((0, 1), (0, 1)), ((), ())))
     res = dot_general(res, core, (((0,), (0,)), ((), ())))
     return res
 
