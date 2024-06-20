@@ -50,7 +50,8 @@ def init_TT(key, r, n, f, d, dtype):
     keys = random.split(key, d)
     shapes = [[f, n, r], ] + [[f, r, n, r], ]*(d-2) + [[f, r, n],]
     cores = [random.normal(k, s, dtype=dtype) for s, k in zip(shapes, keys)]
-    orthogonal_cores = TT_u1(cores)
+    # orthogonal_cores = TT_u1(cores)
+    orthogonal_cores = cores
     norm = 1/jnp.sqrt(vmap(TT_contraction)(orthogonal_cores, tree_map(jnp.conj, orthogonal_cores)))**(1/d)
     orthogonal_cores = tree_map(lambda a: vmap(lambda a, b: a*b, in_axes=(0, 0))(a, norm), orthogonal_cores)
     return orthogonal_cores
