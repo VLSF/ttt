@@ -33,6 +33,10 @@ class FFNO(eqx.Module):
         u = self.decoder(u)
         return u
 
+    def ivp_call(self, u, x):
+        u = jnp.zeros(list(u.shape) + [x.shape[-1],]) + jnp.expand_dims(u, u.ndim)
+        return self.__call__(u, x)
+
     def spectral_conv(self, v, A):
         u = 0
         N = v.shape

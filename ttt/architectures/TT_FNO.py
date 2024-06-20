@@ -40,6 +40,11 @@ class TT_FNO(eqx.Module):
         v = [jnp.fft.irfft(v[0][:, 0], axis=1, n=x_shapes[0])] + tree_map(lambda x, s: jnp.fft.irfft(x, axis=2, n=s), [*v[1:-1]], x_shapes[1:-1]) + [jnp.fft.irfft(v[-1][..., 0], axis=2, n=x_shapes[-1])]
         return v
 
+    def ivp_call(self, u, x):
+        v_ = jnp.zeros((u[-1].shape[0], u[-1].shape[1], x[-1].shape[2])) + jnp.expand_dims(u[-1], u[-1].ndim)
+        v = u[:-1] + [v_]
+        return self.__call__(v, x)
+
     def spectral_conv(self, v, A, N):
         v = dot_general(A, v[:, :A.shape[2]], (((1,), (0,)), ((2,), (1,)))).T
         v = jnp.fft.irfft(v, axis=1, n=N)
