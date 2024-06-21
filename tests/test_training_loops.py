@@ -5,8 +5,61 @@ import optax
 from jax import random,vmap
 from jax.tree_util import tree_map
 from jax.lax import scan
-from ttt.architectures import TTT, FFNO
+from ttt.architectures import TTT, FFNO, TT_FNO
 from ttt.training_loops import dense_dense_loop, TT_TT_loop
+
+def test_TT_FNO():
+    rank = [20, 30]
+    N_modes = [45, 16]
+    N_samples = 30
+    N_layers = 3
+    N_x = 100
+    N_features_0 = 2
+    N_features_t = 3
+    D = 3
+    
+    key = random.PRNGKey(11)
+    features = [random.normal(key, (N_samples, N_features_0, N_x, rank[0]))]
+    features += [random.normal(key, (N_samples, N_features_0, rank[0], N_x, rank[0]))]*(D-2)
+    features += [random.normal(key, (N_samples, N_features_0, rank[0], N_x))]
+    
+    coords = random.normal(key, (D, 1, N_x//2+1), dtype=jnp.complex64)
+    coords = [random.normal(key, (1, N_x, rank[0]))]
+    coords += [random.normal(key, (1, rank[0], N_x, rank[0]))]*(D-2)
+    coords += [random.normal(key, (1, rank[0], N_x))]
+
+    targets = [random.normal(key, (N_samples, N_features_t, N_x, rank[0]))]
+    targets += [random.normal(key, (N_samples, N_features_t, rank[0], N_x, rank[0]))]*(D-2)
+    targets += [random.normal(key, (N_samples, N_features_t, rank[0], N_x))]
+    
+    N_features = [features[0].shape[1] + coords[0].shape[0], 12, 32, N_features_t]
+
+    for tokenizer in ["Kronecker", "tt"]:
+        model = TT_FNO.TT_FNO(N_modes, N_features, D, N_layers, rank, key)
+        
+        learning_rate = 1e-4
+        optim = optax.lion(learning_rate=learning_rate)
+        opt_state = optim.init(eqx.filter(model, eqx.is_array))
+        
+        N_batch = 10
+        N_run = 10
+        N_train = 20
+        key = random.PRNGKey(11)
+        ind = random.choice(key, N_train, (N_run, N_batch))
+        make_step_scan = lambda a, b: TT_TT_loop.make_step(a, b, optim)
+        carry = [model, features, coords, targets, opt_state]
+        
+        # training
+        carry, history = scan(make_step_scan, carry, ind)
+        model = carry[0]
+        
+        # evaluation
+        ind = jnp.arange(features[0].shape[0]).reshape(-1, N_batch)
+        compute_error = lambda a, x: (None, TT_TT_loop.compute_relative_error(model, features, targets, coords, x))
+        _, errors = scan(compute_error, None, ind)
+        errors = errors.reshape(-1, errors.shape[-1])
+    
+        assert errors.shape == (N_samples, N_features_t)
 
 def test_FFNO():
     N_x = 100
@@ -22,7 +75,7 @@ def test_FFNO():
     
     N_layers = 4
     N_modes = 16
-    N_features = [coordinates.shape[0] + features.shape[1], 12, 1]
+    N_features = [coordinates.shape[0] + features.shape[1], 12, N_f]
     model = FFNO.FFNO(N_layers, N_features, N_modes, D, key)
     
     learning_rate = 1e-4
@@ -48,8 +101,8 @@ def test_FFNO():
     errors = errors.reshape(-1, errors.shape[-1])
 
     assert errors.shape == (N_samples, N_f)
-
-def test_TTT_FFNO():
+    
+def test_TTT():
     N_samples = 100
     rank = 10
     N_modes = 16
