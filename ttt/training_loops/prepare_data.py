@@ -21,3 +21,19 @@ def dense_TT(features, targets, global_features, r, orth=False):
     targets_ = scan(get_tt, None, targets_)[1]
     global_features_ = vmap(TT_from_dense, in_axes=(0, None))(global_features_, r)
     return features_, targets_, global_features_
+
+def dense_dense_ivp(targets, global_features):
+    D = features.ndim
+    targets_norm = jnp.max(jnp.abs(targets), axis=[*filter(lambda x: x !=1, range(targets.ndim))], keepdims=True)
+    global_features_norm = jnp.max(jnp.abs(global_features), axis=[*filter(lambda x: x != 0, range(global_features.ndim))], keepdims=True)
+    return targets / targets_norm, global_features / global_features_norm
+
+def dense_TT_ivp(targets, global_features, r, orth=False):
+    targets_, global_features_ = dense_dense_ivp(targets, global_features)
+    if orth:
+        get_tt = lambda carry, field: (carry, TT_orth(vmap(TT_from_dense, in_axes=(0, None))(field, r)))
+    else:
+        get_tt = lambda carry, field: (carry, vmap(TT_from_dense, in_axes=(0, None))(field, r))
+    targets_ = scan(get_tt, None, targets_)[1]
+    global_features_ = vmap(TT_from_dense, in_axes=(0, None))(global_features_, r)
+    return targets_, global_features_
