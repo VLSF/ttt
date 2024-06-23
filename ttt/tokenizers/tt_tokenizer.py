@@ -6,7 +6,7 @@ from jax.lax import dot_general
 from jax import random, vmap
 from ttt.tt import TT_contraction
 
-def get_left_token(cores, core, params):
+def get_left_token_(cores, core, params):
     res = dot_general(core, cores[0], (((1,), (0,)), ((), ())))
     res = dot_general(res, params[0][:res.shape[1]], (((1,), (0,)), ((), ())))
     for j in range(1, len(cores)):
@@ -14,7 +14,7 @@ def get_left_token(cores, core, params):
         res = dot_general(res, params[j][:, :res.shape[2]], (((1, 2), (0, 1)), ((), ())))
     return res
 
-def get_mid_token(cores, core, params, i):
+def get_mid_token_(cores, core, params, i):
     res = dot_general(cores[0], params[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for j in range(1, i):
         res = dot_general(res, cores[j], (((0,), (0,)), ((), ())))
@@ -26,13 +26,61 @@ def get_mid_token(cores, core, params, i):
         res = dot_general(res, params[j][:, :res.shape[2]], (((1, 2), (0, 1)), ((), ())))
     return res
 
-def get_right_token(cores, core, params):
+def get_right_token_(cores, core, params):
     res = dot_general(cores[0], params[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
     for j in range(1, len(cores)):
         res = dot_general(res, cores[j], (((0,), (0,)), ((), ())))
         res = dot_general(res, params[j][:, :res.shape[1]], (((0, 1), (0, 1)), ((), ())))
     res = dot_general(res, core, (((0,), (0,)), ((), ())))
     return res
+
+def best_left_contraction(c1, c2, v):
+    if c1.shape[0] >= c2.shape[0]:
+        c1 = dot_general(c1, v, (((0,), (0,)), ((), ())))
+        res = dot_general(c1, c2, (((0, 2), (1, 0)), ((), ())))
+    else:
+        c2 = dot_general(c2, v, (((0,), (1,)), ((), ())))
+        res = dot_general(c1, c2, (((0, 1), (2, 0)), ((), ())))
+    return res
+
+def left_end_contraction(cores, params):
+    v = dot_general(cores[0], params[0][:cores[0].shape[0]], (((0,), (0,)), ((), ())))
+    for i in range(1, len(cores)-1):
+        v = best_left_contraction(cores[i], params[i][:, :cores[i].shape[1]], v)
+    return v
+
+def best_right_contraction(c1, c2, v):
+    if c1.shape[2] >= c2.shape[2]:
+        c1 = dot_general(c1, v, (((2,), (0,)), ((), ())))
+    else:
+        c2 = dot_general(c2, v, (((2,), (1,)), ((), ())))
+    return dot_general(c1, c2, (((1, 2), (1, 2)), ((), ())))
+
+def right_end_contraction(cores, params):
+    v = dot_general(cores[-1], params[-1][:, :cores[-1].shape[1]], (((1,), (1,)), ((), ())))
+    for i in range(len(cores)-2, 0, -1):
+        v = best_right_contraction(cores[i], params[i][:, :cores[i].shape[1]], v)
+    return v
+
+def get_right_token(cores, core, params):
+    v = left_end_contraction(cores, params)
+    c2 = dot_general(params[-1], v, (((0,), (1,)), ((), ())))
+    res = dot_general(cores[-1], c2[:cores[-1].shape[1]], (((0, 1), (1, 0)), ((), ())))
+    res = dot_general(core, res, (((0,), (0,)), ((), ())))
+    return res
+
+def get_left_token(cores, core, params):
+    v = right_end_contraction(cores, params)
+    v = dot_general(params[0], v, (((1,), (1,)), ((), ())))
+    res = dot_general(cores[0], v[:cores[0].shape[1]], (((1, 2), (0, 1)), ((), ())))
+    res = dot_general(core, res, (((1,), (0,)), ((), ())))
+    return res
+
+def get_mid_token(cores, core, params, i):
+    right = right_end_contraction(cores[i-1:], params[i-1:])
+    left = left_end_contraction(cores[:i+1], params[:i])
+    v = dot_general(left, right, (((1,), (1,)), ((), ())))
+    return dot_general(core, v, (((0, 2), (0, 1)), ((), ())))
 
 def TT_u1(cores):
     cores_ = []
