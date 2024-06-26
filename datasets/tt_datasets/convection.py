@@ -1,7 +1,7 @@
 import jax.numpy as jnp
+import ttt.tt as tt
 
 from jax import random, vmap
-import ttt.tt as tt
 from jax.tree_util import tree_map
 
 def shift_1D(x, s, freq):
