@@ -11,7 +11,8 @@ from ttt.tt import (
     TT_concatenate,
     TT_filter_cores,
     TT_add_compress,
-    TT_contraction
+    TT_contraction,
+    TT_add
 )
 
 config.update("jax_enable_x64", True)
@@ -87,3 +88,10 @@ def test_TT_evaluate_at():
     vals = stacked_func[:, indices[:, 0], indices[:, 1], indices[:, 2], indices[:, 3]]
     error = jnp.mean(jnp.abs(res - vals), axis=1)
     assert jnp.allclose(error, jnp.zeros_like(error), atol=1e-12)
+
+def test_TT_add():
+    TT_cores, stacked_func = TT_get_example()
+    TT_cores_x2 = vmap(TT_add, in_axes=(0, 0))(TT_cores, TT_cores)
+    res = TT_evaluate(TT_cores_x2)
+    error = jnp.linalg.norm((res - 2*stacked_func).reshape(-1,)) / jnp.linalg.norm((2*stacked_func).reshape(-1,))
+    assert error.item() <= 1e-12
