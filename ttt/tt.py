@@ -78,11 +78,11 @@ def TT_add(cores1, cores2):
     cores[0] = cores[0].at[:, cores1[0].shape[1]:].set(cores2[0])
 
     for i in range(1, len(cores)-1):
-        cores[i] = cores[i].at[cores1[i].shape[0]:, :, cores1[i].shape[2]:].set(cores1[i])
-        cores[i] = cores[i].at[:cores1[i].shape[0], :, :cores1[i].shape[2]].set(cores2[i])
+        cores[i] = cores[i].at[:cores1[i].shape[0], :, :cores1[i].shape[2]].set(cores1[i])
+        cores[i] = cores[i].at[cores1[i].shape[0]:, :, cores1[i].shape[2]:].set(cores2[i])
 
-    cores[-1] = cores[-1].at[cores1[-1].shape[0]:].set(cores1[-1])
-    cores[-1] = cores[-1].at[:cores1[-1].shape[0]].set(cores2[-1])
+    cores[-1] = cores[-1].at[:cores1[-1].shape[0]].set(cores1[-1])
+    cores[-1] = cores[-1].at[cores1[-1].shape[0]:].set(cores2[-1])
     return cores
 
 def TT_contraction(cores1, cores2):
