@@ -69,6 +69,22 @@ def TT_add_compress(cores1, cores2):
     dominant_ind = tree_map(lambda a, b: vmap(top_k, in_axes=(0, None))(jnp.concatenate([a, b], 1), r)[1], sigmas1, sigmas2)
     return vmap(TT_filter_cores, in_axes=(0, 0, 0))(cores1, cores2, dominant_ind)
 
+def TT_add(cores1, cores2):
+    cores = [jnp.zeros((cores1[0].shape[0], cores1[0].shape[1] + cores2[0].shape[1]))]
+    cores += [jnp.zeros((cores1[i].shape[0] + cores2[i].shape[0], cores1[i].shape[1], cores1[i].shape[2] + cores2[i].shape[2])) for i in range(1, len(cores1)-1)]
+    cores += [jnp.zeros((cores1[-1].shape[0] + cores2[-1].shape[0], cores2[-1].shape[1]))]
+
+    cores[0] = cores[0].at[:, :cores1[0].shape[1]].set(cores1[0])
+    cores[0] = cores[0].at[:, cores1[0].shape[1]:].set(cores2[0])
+
+    for i in range(1, len(cores)-1):
+        cores[i] = cores[i].at[cores1[i].shape[0]:, :, cores1[i].shape[2]:].set(cores1[i])
+        cores[i] = cores[i].at[:cores1[i].shape[0], :, :cores1[i].shape[2]].set(cores2[i])
+
+    cores[-1] = cores[-1].at[cores1[-1].shape[0]:].set(cores1[-1])
+    cores[-1] = cores[-1].at[:cores1[-1].shape[0]].set(cores2[-1])
+    return cores
+
 def TT_contraction(cores1, cores2):
     r = jnp.sum(jnp.expand_dims(cores1[0], 2)*jnp.expand_dims(cores2[0], 1), axis=0)
     for i in range(1, len(cores1)):
