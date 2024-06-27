@@ -46,7 +46,7 @@ Unfortunately, the expression above is not immediately useful even if $f(x)$ has
 
 It is possible to resolve this problem considering exponential sums. I mostly follow [book of Khoromskij](https://books.google.ru/books?id=bIxsDwAAQBAJ&printsec=frontcover&dq=khoromski+tensor+numerical+methods&hl=en&newbks=1&newbks_redir=0&sa=X&redir_esc=y#v=onepage&q&f=false).
 
-More specifically, suppose we somehow constructed the following approximation
+More specifically, suppose we somehow constructed the following approximation (this can be done constructivelly with Laplace transformation and sinc approximation, see section 2.4.3. of Khoromskij book)
 ```math
 \frac{1}{x} = \sum_{i=1}^{N} w_{i} \exp(\alpha_i x),
 ```
@@ -54,7 +54,7 @@ and that it is accurate for sufficiently small $N$. This would allows us to writ
 ```math
 \frac{1}{\lambda_k} = \sum_{i=1}^{N} w_{i} \prod_{k=1}^{d}\exp(\alpha_i \lambda_k),
 ```
-so for separable $f(x)$ the sum $\sum_{k}$ will factorise on independent sums $\prod_{i=1}^{d}\sum_{k_i}$.
+so for separable $f(x)$ the sum $\sum_{k}$ will factorise on independent sums.
 
 It is easy to show that with exponential series we can write the following rank-$N$ solution for separable right-hand side
 ```math
