@@ -56,7 +56,7 @@ and that it is accurate for sufficiently small $N$. This would allows us to writ
 ```
 so for separable $f(x)$ the sum $\sum_{k}$ will factorise on independent sums.
 
-It is easy to show that with exponential series we can write the following rank-$N$ solution for separable right-hand side
+It is easy to show that with exponential series we can write the following rank-N solution for separable right-hand side
 ```math
 f(x) = \prod_{j=1}^{d} \left(\sum_{k_j=1}^{M_{j}}f_{k_j}\sin(\pi k_j x_{j})\right) \Longrightarrow u(x) = \sum_{r=1}^{N} w_{r}\prod_{j=1}^{d} \left(\sum_{k_j=1}^{M_{j}}u^{r}_{k_j}\sin(\pi k_j x_{j})\right),
 ```
@@ -65,7 +65,7 @@ with coefficients $u^{r}_{k_j}$ given by
 u^{r}_{k_j} = f_{k_j}\exp(a_r (\pi k_{j})^2).
 ```
 
-This mean by linearity for each rank-$1$ term in $f(x)$ we get rank-$N$ approximate solution in separable form. This is implemented in https://github.com/VLSF/ttt/blob/main/datasets/tt_datasets/diffusion.py with additional tt compression to prevent rank of the solution to grow beyond reasonable limits.
+This mean by linearity for each rank-1 term in $f(x)$ we get rank-N approximate solution in separable form. This is implemented in https://github.com/VLSF/ttt/blob/main/datasets/tt_datasets/diffusion.py with additional tt compression to prevent rank of the solution to grow beyond reasonable limits.
 
 # Convection-diffusion equation
 
