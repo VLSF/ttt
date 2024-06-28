@@ -97,12 +97,8 @@ def TT_u1(cores):
 def init_TT(key, r, n, f, d, dtype):
     keys = random.split(key, d)
     shapes = [[f, n, r], ] + [[f, r, n, r], ]*(d-2) + [[f, r, n],]
-    cores = [random.normal(k, s, dtype=dtype) for s, k in zip(shapes, keys)]
-    # orthogonal_cores = TT_u1(cores)
-    orthogonal_cores = cores
-    norm = 1/jnp.sqrt(vmap(TT_contraction)(orthogonal_cores, tree_map(jnp.conj, orthogonal_cores)))**(1/d)
-    orthogonal_cores = tree_map(lambda a: vmap(lambda a, b: a*b, in_axes=(0, 0))(a, norm), orthogonal_cores)
-    return orthogonal_cores
+    cores = [random.normal(k, s, dtype=dtype) / (2*r) for s, k in zip(shapes, keys)]
+    return cores
 
 def init_contraction(key, r, n, f, d, dtype=jnp.float32):
     keys = random.split(key, (d, ))
@@ -112,11 +108,9 @@ def init_contraction(key, r, n, f, d, dtype=jnp.float32):
 class TT_tokenizer(eqx.Module):
     params: list
 
-    def __init__(self, rank, N_modes, N_features, D, key, dtype=jnp.float32):
+    def __init__(self, rank, N_modes, N_features, D, key, dtype=jnp.complex64):
         keys = random.split(key)
-        re = init_contraction(keys[0], rank, N_modes, N_features, D, dtype=dtype)
-        imag = init_contraction(keys[1], rank, N_modes, N_features, D, dtype=dtype)
-        self.params = tree_map(lambda a, b: a + 1j*b, re, imag)
+        self.params = init_contraction(key, rank, N_modes, N_features, D, dtype=dtype)
     
     def __call__(self, cores, N_modes):
         n = self.params[0][0].shape[1]
@@ -140,6 +134,6 @@ class TT_tokenizer(eqx.Module):
         return left_core + cores
 
     def get_fft_cores(self, cores):
-        left_core = [jnp.fft.rfft(cores[0], axis=1),]
-        cores = tree_map(lambda x: jnp.fft.rfft(x, axis=2), cores[1:])
+        left_core = [jnp.fft.rfft(cores[0], axis=1, norm="ortho"),]
+        cores = tree_map(lambda x: jnp.fft.rfft(x, axis=2, norm="ortho"), cores[1:])
         return left_core + cores

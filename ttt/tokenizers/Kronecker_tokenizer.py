@@ -35,21 +35,21 @@ def Kronecker_right_token(cores, core, weights):
     res = dot_general(res, core, (((res.ndim-1), (0,)), ((), ())))
     return res
 
-def init_params(key, n, f, d, dtype):
+def init_params(key, r, n, f, d, dtype):
     keys = random.split(key, d)
-    params = [random.normal(key, (f, n), dtype=dtype) * jnp.sqrt(2/n) for key in keys]
+    params = [random.normal(key, (f, n), dtype=dtype) / jnp.sqrt(n) / (2*r*d)**(1/d) for key in keys]
     return params
 
-def init_contraction(key, n, f, d, dtype=jnp.float32):
+def init_contraction(key, r, n, f, d, dtype=jnp.float32):
     keys = random.split(key, d)
-    params = [init_params(key, n, f, d-1, dtype) for key in keys]
+    params = [init_params(key, r, n, f, d-1, dtype) for key in keys]
     return params
 
 class Kronecker_tokenizer(eqx.Module):
     params: list
 
-    def __init__(self, N_modes, N_features, D, key, dtype=jnp.complex64):
-        self.params = init_contraction(key, N_modes, N_features, D, dtype=dtype)
+    def __init__(self, rank, N_modes, N_features, D, key, dtype=jnp.complex64):
+        self.params = init_contraction(key, rank, N_modes, N_features, D, dtype=dtype)
     
     def __call__(self, cores, N_modes):
         n = self.params[0][0].shape[1]
@@ -73,6 +73,6 @@ class Kronecker_tokenizer(eqx.Module):
         return left_core + cores
 
     def get_fft_cores(self, cores):
-        left_core = [jnp.fft.rfft(cores[0], axis=1),]
-        cores = tree_map(lambda x: jnp.fft.rfft(x, axis=2), cores[1:])
+        left_core = [jnp.fft.rfft(cores[0], axis=1, norm="ortho"),]
+        cores = tree_map(lambda x: jnp.fft.rfft(x, axis=2, norm="ortho"), cores[1:])
         return left_core + cores
