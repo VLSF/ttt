@@ -45,7 +45,7 @@ def test_Kronecker_tokenizer_model():
     cores = [random.normal(key, (N_features[0], N_x, rank))]
     cores += [random.normal(key, (N_features[0], rank, N_x, rank))]*(D-2)
     cores += [random.normal(key, (N_features[0], rank, N_x))]
-    model = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features[1], D, key)
+    model = Kronecker_tokenizer.Kronecker_tokenizer(rank, N_modes, N_features[1], D, key)
     tokens1 = model(cores, N_modes)
     shape1 = (N_features[1], N_features[0], D, N_modes)
     
@@ -64,7 +64,7 @@ def test_Kronecker_tokenizer_invariance():
     cores = [random.normal(key, (N_features[0], N_x, rank))]
     cores += [random.normal(key, (N_features[0], rank, N_x, rank))]*(D-2)
     cores += [random.normal(key, (N_features[0], rank, N_x))]
-    model = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features[1], D, key)
+    model = Kronecker_tokenizer.Kronecker_tokenizer(rank, N_modes, N_features[1], D, key)
     tokens_a = model(cores, N_x // 2 + 1)
     X = jnp.linalg.qr(random.normal(key, (rank, rank)))[0]
     

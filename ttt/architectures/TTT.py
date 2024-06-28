@@ -22,7 +22,7 @@ class TTT(eqx.Module):
         if tokenizer == "tt":
             self.tokenizer = tt_tokenizer.TT_tokenizer(rank, N_modes, N_features[1], D, keys[1])
         elif tokenizer == "Kronecker":
-            self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(N_modes, N_features[1], D, keys[1])
+            self.tokenizer = Kronecker_tokenizer.Kronecker_tokenizer(rank, N_modes, N_features[1], D, keys[1])
         if attention == "c":
             self.attention = [c_attention.c_attention(N_features[2], N_modes, N_MLP, key, layer_norm=layer_norm_1) for key in keys[2:N_layers+2]]
         else:
