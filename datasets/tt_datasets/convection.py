@@ -116,11 +116,11 @@ def tt_convection_dataset(key, d, N_samples, N_terms, random_function, l2_norm, 
 
     keys = random.split(key, N_samples+1)
     if fixed_shift:
-        fixed_shift = jnp.ones((d,))*scale
+        fixed_shift_ = jnp.ones((d,))*scale
     shifts = random.uniform(keys[0], (N_samples, d))*scale
     get_sample = lambda key, shifts: get_tt_sample(x, key, freq, shifts, N_terms, random_function, l2_norm)
     if fixed_shift:
-        features, targets = vmap(get_sample, in_axes=(0, None))(keys[1:], fixed_shift)
+        features, targets = vmap(get_sample, in_axes=(0, None))(keys[1:], fixed_shift_)
     else:
         features, targets = vmap(get_sample, in_axes=(0, 0))(keys[1:], shifts)
 
