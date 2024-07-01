@@ -57,6 +57,25 @@ def get_shift_field(x, shifts):
     cores[D-1] = cores[D-1].at[D-1, :].set(x*shifts[D-1])
     return cores
 
+def get_shift_field_d(x, shifts):
+    D = shifts.shape[0]
+    N_x = x.shape[0]
+    l = jnp.zeros((N_x, D))
+    l = l.at[:, 0].set(1.0)
+    m = jnp.zeros((D, N_x, D))
+    m = m.at[0, :, 0].set(1.0)
+    r = jnp.zeros((D, N_x))
+    r = r.at[0, :].set(1.0)
+    cores = [l,]
+    cores += [m + 0.0 for i in range(D-2)]
+    cores += [r,]
+
+    S = tree_map(lambda x: jnp.expand_dims(x, 0), [cores[0]*shifts[0],] + cores[1:])
+    for s in shifts[1:]:
+        S_ = tree_map(lambda x: jnp.expand_dims(x, 0), [cores[0]*s,] + cores[1:])
+        S = tree_map(lambda a, b: jnp.concatenate([a, b], 0), S, S_)
+    return S
+
 def tt_from_rank_1(f):
     cores = [f[0].reshape(-1, 1)]
     cores += [f[i].reshape(1, -1, 1) for i in range(1, f.shape[0]-1)]
@@ -91,24 +110,48 @@ def get_tt_coordinates(x, d):
     cores = [jnp.stack([coordinates[j][i] for j in range(len(coordinates[i]))], 0) for i in range(len(coordinates))]
     return cores
 
-def tt_convection_dataset(key, d, N_samples, N_terms, random_function, l2_norm, N_x=100):
+def tt_convection_dataset(key, d, N_samples, N_terms, random_function, l2_norm, N_x=100, compact_shifts=True, scale=1.0, fixed_shift=False):
     x = jnp.linspace(0, 1, N_x)
     freq = get_freq(x)
 
     keys = random.split(key, N_samples+1)
-    shifts = random.uniform(keys[0], (N_samples, d))
+    if fixed_shift:
+        fixed_shift = jnp.ones((d,))*scale
+    shifts = random.uniform(keys[0], (N_samples, d))*scale
     get_sample = lambda key, shifts: get_tt_sample(x, key, freq, shifts, N_terms, random_function, l2_norm)
-    features, targets = vmap(get_sample, in_axes=(0, 0))(keys[1:], shifts)
+    if fixed_shift:
+        features, targets = vmap(get_sample, in_axes=(0, None))(keys[1:], fixed_shift)
+    else:
+        features, targets = vmap(get_sample, in_axes=(0, 0))(keys[1:], shifts)
 
     coords = get_tt_coordinates(x, d)
-    shifts = vmap(get_shift_field, in_axes=(None, 0))(x, shifts)
-    n = max(coords[0].shape[2], shifts[0].shape[2], features[0].shape[2])
+
+    if compact_shifts:
+        shifts = vmap(get_shift_field, in_axes=(None, 0))(x, shifts)
+        n = max(coords[0].shape[2], shifts[0].shape[2], features[0].shape[2])
+    else:
+        shifts = vmap(get_shift_field_d, in_axes=(None, 0))(x, shifts)
+        n = max(coords[0].shape[2], shifts[0].shape[3], features[0].shape[2])
     
     features = vmap(pad_tt, in_axes=(0, None))(features, n)
     targets = vmap(pad_tt, in_axes=(0, None))(targets, n)
     coords = vmap(pad_tt, in_axes=(0, None))(coords, n)
-    shifts = vmap(pad_tt, in_axes=(0, None))(shifts, n)
+    
+    if fixed_shift:
+        features = tree_map(lambda x: jnp.expand_dims(x, 1), features)
+    else:
+        if compact_shifts:
+            shifts = vmap(pad_tt, in_axes=(0, None))(shifts, n)
+            features = tree_map(lambda x, y: jnp.stack([x, y], axis=1), features, shifts)
+        else:
+            shifts = vmap(vmap(pad_tt, in_axes=(0, None)), in_axes=(0, None))(shifts, n)
+            features = tree_map(lambda x, y: jnp.concatenate([x, y], axis=1), tree_map(lambda x: jnp.expand_dims(x, 1), features), shifts)
 
-    features = tree_map(lambda x, y: jnp.stack([x, y], axis=1), features, shifts)
     targets = tree_map(lambda x: jnp.expand_dims(x, 1), targets)
     return features, targets, coords
+
+def tt_convection_dataset_fixed_shift(key, d, N_samples, N_terms, random_function, l2_norm, N_x=100, compact_shifts=True,scale=1.0):
+    return tt_convection_dataset(key, d, N_samples, N_terms, random_function, l2_norm, N_x=N_x, compact_shifts=compact_shifts, scale=scale, fixed_shift=True)
+    
+def tt_convection_dataset_small_scale(key, d, N_samples, N_terms, random_function, l2_norm, N_x=100, compact_shifts=True):
+    return tt_convection_dataset(key, d, N_samples, N_terms, random_function, l2_norm, N_x=N_x, compact_shifts=compact_shifts, scale=0.1, fixed_shift=False)
