@@ -139,7 +139,7 @@ if __name__ == "__main__":
         compute_relative_error = TT_TT_ivp_loop.compute_relative_error
         N_features = [coordinates[0].shape[0] + targets[0].shape[1], args["N_features_TT_encoder"], args["N_features"], targets[0].shape[1]]
         tt_norm = "tt" if args["tt_norm"] == "+" else "id" 
-        model = TT_FNO.TT_FNO([args["N_modes_TT_encoder"], args["N_modes"]], N_features, len(features), args["N_layers"], [args["rank_TT_encoder"], args["rank"]], keys[0], tokenizer=args["tokenizer"], tt_norm=tt_norm)
+        model = TT_FNO.TT_FNO([args["N_modes_TT_encoder"], args["N_modes"]], N_features, len(targets), args["N_layers"], [args["rank_TT_encoder"], args["rank"]], keys[0], tokenizer=args["tokenizer"], tt_norm=tt_norm)
 
     model_size = sum(tree_map(jnp.size, tree_flatten(model)[0], is_leaf=eqx.is_array))
 
