@@ -107,7 +107,7 @@ def get_argparser():
         "-equation": {
             "default": "convection",
             "type": str,
-            "choices": ["convection", "diffusion"],
+            "choices": ["convection", "diffusion", "convection small scale", "convection fixed shift"],
             "help": "which partial differential equation to use"
         },
         "-d": {
@@ -160,7 +160,7 @@ if __name__ == "__main__":
             
     keys = random.split(random.PRNGKey(args["key"]), 4)
 
-    if args["equation"] == "convection":
+    if args["equation"] == "convection" or args["equation"] == "convection small scale" or args["equation"] == "convection fixed shift":
         d = args["d"]
         N_samples = args["N_train"] + args["N_test"]
         N_terms = args["N_terms"]
@@ -171,7 +171,12 @@ if __name__ == "__main__":
             "Laplace": convection.random_Laplace,
             "Gauss": convection.random_Gauss
         }
-        features, targets, coordinates = convection.tt_convection_dataset(keys[0], d, N_samples, N_terms, random_functions[args["random_function"]], l2_norm, N_x)
+        if args["equation"] == "convection":
+            features, targets, coordinates = convection.tt_convection_dataset(keys[0], d, N_samples, N_terms, random_functions[args["random_function"]], l2_norm, N_x, compact_shifts=False)
+        elif args["equation"] == "convection small scale":
+            features, targets, coordinates = convection.tt_convection_dataset_small_scale(keys[0], d, N_samples, N_terms, random_functions[args["random_function"]], l2_norm, N_x, compact_shifts=False)
+        else:
+            features, targets, coordinates = convection.tt_convection_dataset_fixed_shift(keys[0], d, N_samples, N_terms, random_functions[args["random_function"]], l2_norm, N_x, compact_shifts=False)
         
     elif args["equation"] == "diffusion":
         d = args["d"]
