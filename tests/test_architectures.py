@@ -4,7 +4,7 @@ import equinox as eqx
 from jax import random
 from jax.tree_util import tree_map
 
-from ttt.architectures import TTT, FFNO, TT_FNO
+from ttt.architectures import TTT, FFNO, TT_FNO, TTNO
 
 def test_TT_FNO():
     rank = [20, 30]
@@ -138,3 +138,24 @@ def test_FFNO():
     model = FFNO.FFNO(N_layers, N_features, N_modes, D, key)
     output = model(features, coordinates)
     assert output.shape == shape
+
+def test_TTNO_2d():
+    r_in = 7
+    N = [119, 31]
+    N_in = 3
+    key = random.PRNGKey(11)
+    u_in = [random.normal(key, (N_in, N[0], r_in)), random.normal(key, (N_in, r_in, N[1]))]
+    x = [random.normal(key, (2, N[0], r_in)), random.normal(key, (2, r_in, N[1]))]
+    
+    N_modes = [24, 32]
+    N_features = [u_in[0].shape[0] + x[0].shape[0], 14, 28, 3]
+    D = 2
+    N_layers = 4
+    rank = [30, 15]
+    shapes = [(3, 119, 15), (3, 15, 31)]
+    for tokenizer in ["1", "2"]:
+        model = TTNO.TTNO(N_modes, N_features, D, N_layers, rank, tokenizer, key)
+        res = model(u_in, x)
+        shapes_ = tree_map(jnp.shape, res)
+        compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+        assert sum(compare_shapes) == len(compare_shapes)
