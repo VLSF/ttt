@@ -6,7 +6,7 @@ from jax.lax import dot_general
 from jax.tree_util import tree_map
 from jax.nn import gelu
 
-from ttt.encoders import d2_tt_encoder_1, d2_tt_encoder_2
+from ttt.encoders import d2_tt_encoder_1, d2_tt_encoder_2, d_tt_encoder_1, d_tt_encoder_2
 from ttt.architectures import MLP
 
 class TTNO(eqx.Module):
@@ -24,7 +24,10 @@ class TTNO(eqx.Module):
             else:
                 self.encoder = d2_tt_encoder_2.d2_tt_encoder_2(N_features[0], N_features[1], rank[0], N_modes[0], D, keys[1])
         else:
-            pass
+            if tokenizer == "1":
+                self.encoder = d_tt_encoder_1.d_tt_encoder_1(N_features[0], N_features[1], rank[0], N_modes[0], D, keys[1])
+            else:
+                self.encoder = d_tt_encoder_2.d_tt_encoder_2(N_features[0], N_features[1], rank[0], N_modes[0], D, keys[1])
         self.kernel = random.normal(keys[2], (N_layers, N_features[2], N_features[2], N_modes[1]), dtype=jnp.complex64)*jnp.sqrt(2/N_features[2])
         self.MLPs = [MLP.MLP(N_features[2], 2, key) for key in keys[3:N_layers+3]]
         self.decoder = random.normal(keys[-1], (N_features[2], D, N_features[-1], rank[1], rank[1]), dtype=jnp.complex64) * jnp.sqrt(1/N_features[2]) * (1/rank[1]) * (1/rank[1])**(1/D)
