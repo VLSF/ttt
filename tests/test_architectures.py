@@ -4,7 +4,7 @@ import equinox as eqx
 from jax import random
 from jax.tree_util import tree_map
 
-from ttt.architectures import TTT, FFNO, TT_FNO, TTNO
+from ttt.architectures import TTT, FFNO, TT_FNO, TTNO, p1TTNO
 
 def test_TT_FNO():
     rank = [20, 30]
@@ -179,6 +179,30 @@ def test_TTNO():
     shapes = [(N_features[-1], N[0], rank[-1])] + [(N_features[-1], rank[-1], n, rank[-1]) for n in N[1:-1]] + [(N_features[-1], rank[-1], N[-1])]
     for tokenizer in ["1", "2"]:
         model = TTNO.TTNO(N_modes, N_features, d, N_layers, rank, tokenizer, key)
+        res = model(u_in, x)
+        shapes_ = tree_map(jnp.shape, res)
+        compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
+        assert sum(compare_shapes) == len(compare_shapes)
+
+def test_p1TTNO():
+    r_in = 4
+    N = [119, 17, 45, 19, 23]
+    d = len(N)
+    N_in = 2
+    key = random.PRNGKey(27)
+    shapes = [(N_in, N[0], r_in)] + [(N_in, r_in, n, r_in) for n in N[1:-1]] + [(N_in, r_in, N[-1])]
+    keys = random.split(key, len(shapes)+1)
+    u_in = [random.normal(key, s) for key, s in zip(keys, shapes)]
+    shapes = [(d, N[0], r_in)] + [(d, r_in, n, r_in) for n in N[1:-1]] + [(d, r_in, N[-1])]
+    x = [jnp.ones(s) for s in shapes]
+    
+    N_modes = 51
+    N_features = [u_in[0].shape[0] + x[0].shape[0], 14, 28, 3]
+    N_layers = 4
+    rank = [30, 15]
+    shapes = [(N_features[-1], N[0], rank[-1])] + [(N_features[-1], rank[-1], n, rank[-1]) for n in N[1:-1]] + [(N_features[-1], rank[-1], N[-1])]
+    for tokenizer in ["1", "2"]:
+        model = p1TTNO.p1TTNO(N_modes, N_features, d, N_layers, rank, tokenizer, key)
         res = model(u_in, x)
         shapes_ = tree_map(jnp.shape, res)
         compare_shapes = tree_map(lambda a, b: a == b, shapes_, shapes, is_leaf=lambda x: type(x) == tuple)
