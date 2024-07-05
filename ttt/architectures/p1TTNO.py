@@ -19,10 +19,10 @@ class p1TTNO(eqx.Module):
         keys = random.split(key, 3 + N_layers + 1)
         self.encoder_ = random.normal(keys[0], (N_features[0], N_features[1], N_features[2]), dtype=jnp.complex64) * jnp.sqrt(1/(N_features[1]*N_features[0]*D*N_features[2]))
         if tokenizer == "1":
-            self.encoder = dp1_tt_encoder_1.dp1_tt_encoder_1(N_features[0], N_features[1], rank[0], N_modes, D, keys[1])
+            self.encoder = dp1_tt_encoder_1.dp1_tt_encoder_1(N_features[0], N_features[1], rank[0], N_modes[:-1], D, keys[1])
         else:
-            self.encoder = dp1_tt_encoder_2.dp1_tt_encoder_2(N_features[0], N_features[1], rank[0], N_modes, D, keys[1])
-        self.kernel = random.normal(keys[2], (N_layers, N_features[2], N_features[2], N_modes), dtype=jnp.complex64)*jnp.sqrt(2/N_features[2])
+            self.encoder = dp1_tt_encoder_2.dp1_tt_encoder_2(N_features[0], N_features[1], rank[0], N_modes[:-1], D, keys[1])
+        self.kernel = random.normal(keys[2], (N_layers, N_features[2], N_features[2], N_modes[2]), dtype=jnp.complex64)*jnp.sqrt(2/N_features[2])
         self.MLPs = [MLP.MLP(N_features[2], 2, key) for key in keys[3:N_layers+3]]
         self.decoder = random.normal(keys[-1], (N_features[2], D, N_features[-1], rank[1], rank[1]), dtype=jnp.complex64) * jnp.sqrt(1/N_features[2]) * (1/rank[1]) * (1/rank[1])**(1/D)
     
@@ -45,6 +45,7 @@ class p1TTNO(eqx.Module):
         return self.__call__(v, x)
 
     def spectral_conv(self, v, A):
-        v = dot_general(A, v, (((1,), (0,)), ((2,), (1,)))).T
+        u = dot_general(A, v[:, :A.shape[2]], (((1,), (0,)), ((2,), (1,)))).T
+        v = jnp.pad(u, ((0, 0), (0, v.shape[1] - u.shape[1])))
         v = jnp.fft.irfft(v, axis=1, norm="ortho")
         return v

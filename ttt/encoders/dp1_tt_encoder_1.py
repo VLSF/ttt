@@ -16,9 +16,9 @@ def get_features(u_in, params):
 class dp1_tt_encoder_1(eqx.Module):
     params: list
     def __init__(self, N_in, N_out, r, N_modes, d, key):
-        shapes = [(N_in, N_out, N_modes, r)] + [(N_in, N_out, r, N_modes, r)]*(d-1) + [(N_in, N_out, r, N_modes)]
+        shapes = [(N_in, N_out, N_modes[0], r)] + [(N_in, N_out, r, N_modes[0], r)]*(d-1) + [(N_in, N_out, r, N_modes[1])]
         keys = random.split(key, len(shapes))
-        self.params = [random.normal(key, s, dtype=jnp.complex64) * jnp.sqrt(1/(r*N_modes)) for key, s in zip(keys, shapes)]
+        self.params = [random.normal(key, s, dtype=jnp.complex64) * jnp.sqrt(1/(r*N_modes[0])) for key, s in zip(keys, shapes)]
 
     def __call__(self, u_in):
         u_in = [jnp.fft.rfft(u_in[0], norm='ortho', axis=1)] + tree_map(lambda x: jnp.fft.rfft(x, norm='ortho', axis=2), u_in[1:])
