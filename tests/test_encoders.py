@@ -4,7 +4,7 @@ from jax import random
 from jax.lax import dot_general
 from jax.tree_util import tree_map
 
-from ttt.encoders import d_tt_encoder_1, d_tt_encoder_2
+from ttt.encoders import d_tt_encoder_1, d_tt_encoder_2, dp1_tt_encoder_1, dp1_tt_encoder_2
 
 def transform_features(u_in, key):
     r = u_in[0].shape[-1]
@@ -94,4 +94,44 @@ def test_encoder_2():
     features_transformed = d_tt_encoder_2.get_features(u_in_transformed, params_transformed)
     
     features_error = jnp.linalg.norm((features - features_transformed).reshape(-1),) / jnp.linalg.norm((features).reshape(-1),)
+    assert features_error.item() <= 1e-5
+
+def test_encoder_dp1():
+    r_in = 4
+    N = [119, 111, 45, 33, 21, 19]
+    N_in = 2
+    key = random.PRNGKey(11)
+    shapes = [(N_in, N[0], r_in)] + [(N_in, r_in, n, r_in) for n in N[1:-1]] + [(N_in, r_in, N[-1])]
+    keys = random.split(key, len(shapes)+1)
+    u_in = [random.normal(key, s) for key, s in zip(keys, shapes)]
+    print(tree_map(jnp.shape, u_in))
+    
+    d = len(N)
+    N_out = 17
+    r = 30
+    N_modes = 45
+    model = dp1_tt_encoder_1.dp1_tt_encoder_1(N_in, N_out, r, N_modes, d, key)
+    out_1 = model(u_in)
+    out_2 = model(transform_features(u_in, key))
+    features_error = jnp.linalg.norm((out_1 - out_2).reshape(-1,)) / jnp.linalg.norm(((out_1 + out_2)/2).reshape(-1,))
+    assert features_error.item() <= 1e-5
+
+def test_encoder_dp2():
+    r_in = 4
+    N = [119, 111, 45, 33, 21, 19]
+    N_in = 2
+    key = random.PRNGKey(11)
+    shapes = [(N_in, N[0], r_in)] + [(N_in, r_in, n, r_in) for n in N[1:-1]] + [(N_in, r_in, N[-1])]
+    keys = random.split(key, len(shapes)+1)
+    u_in = [random.normal(key, s) for key, s in zip(keys, shapes)]
+    print(tree_map(jnp.shape, u_in))
+    
+    d = len(N)
+    N_out = 17
+    r = 30
+    N_modes = 45
+    model = dp1_tt_encoder_2.dp1_tt_encoder_2(N_in, N_out, r, N_modes, d, key)
+    out_1 = model(u_in)
+    out_2 = model(transform_features(u_in, key))
+    features_error = jnp.linalg.norm((out_1 - out_2).reshape(-1,)) / jnp.linalg.norm(((out_1 + out_2)/2).reshape(-1,))
     assert features_error.item() <= 1e-5
