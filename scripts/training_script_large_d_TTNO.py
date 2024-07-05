@@ -147,7 +147,13 @@ def get_argparser():
             "default": 100,
             "type": int,
             "help": "number of points used for each coodrinate"
-        }
+        },
+        "-l2_norm": {
+            "default": "-",
+            "type": str,
+            "choices": ["+", "-"],
+            "help": "if '+' normalize features and targets"
+        },
     }
 
     for key in args:
@@ -165,7 +171,7 @@ if __name__ == "__main__":
             f.write(header)
             
     keys = random.split(random.PRNGKey(args["key"]), 4)
-    l2_norm = False
+    l2_norm = False if args["l2_norm"] == "-" else True
 
     if args["equation"] == "convection" or args["equation"] == "convection small scale" or args["equation"] == "convection fixed shift":
         d = args["d"]
