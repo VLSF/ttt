@@ -109,7 +109,7 @@ def test_encoder_dp1():
     d = len(N)
     N_out = 17
     r = 30
-    N_modes = 45
+    N_modes = [45, 71]
     model = dp1_tt_encoder_1.dp1_tt_encoder_1(N_in, N_out, r, N_modes, d, key)
     out_1 = model(u_in)
     out_2 = model(transform_features(u_in, key))
@@ -129,7 +129,7 @@ def test_encoder_dp2():
     d = len(N)
     N_out = 17
     r = 30
-    N_modes = 45
+    N_modes = [45, 71]
     model = dp1_tt_encoder_2.dp1_tt_encoder_2(N_in, N_out, r, N_modes, d, key)
     out_1 = model(u_in)
     out_2 = model(transform_features(u_in, key))

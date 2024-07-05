@@ -196,7 +196,7 @@ def test_p1TTNO():
     shapes = [(d, N[0], r_in)] + [(d, r_in, n, r_in) for n in N[1:-1]] + [(d, r_in, N[-1])]
     x = [jnp.ones(s) for s in shapes]
     
-    N_modes = 51
+    N_modes = [51, 51, 16]
     N_features = [u_in[0].shape[0] + x[0].shape[0], 14, 28, 3]
     N_layers = 4
     rank = [30, 15]
